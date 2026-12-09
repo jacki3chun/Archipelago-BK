@@ -130,229 +130,229 @@ item_data_table: Dict[str, BKItemData] = {
         can_create=lambda options: False
     ),
     ITEM_JINJO_MM_BLUE: BKItemData(
-        code=None,
+        code=0x0600015A,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_MM_GREEN: BKItemData(
-        code=None,
+        code=0x0600015B,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_MM_ORANGE: BKItemData(
-        code=None,
+        code=0x0600015C,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_MM_PURPLE: BKItemData(
-        code=None,
+        code=0x0600015D,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_MM_YELLOW: BKItemData(
-        code=None,
+        code=0x0600015E,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_TTC_BLUE: BKItemData(
-        code=None,
+        code=0x0600025A,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_TTC_GREEN: BKItemData(
-        code=None,
+        code=0x0600025B,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_TTC_ORANGE: BKItemData(
-        code=None,
+        code=0x0600025C,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_TTC_PURPLE: BKItemData(
-        code=None,
+        code=0x0600025D,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_TTC_YELLOW: BKItemData(
-        code=None,
+        code=0x0600025E,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_CC_BLUE: BKItemData(
-        code=None,
+        code=0x0600035A,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_CC_GREEN: BKItemData(
-        code=None,
+        code=0x0600035B,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_CC_ORANGE: BKItemData(
-        code=None,
+        code=0x0600035C,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_CC_PURPLE: BKItemData(
-        code=None,
+        code=0x0600035D,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_CC_YELLOW: BKItemData(
-        code=None,
+        code=0x0600035E,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_BGS_BLUE: BKItemData(
-        code=None,
+        code=0x0600045A,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_BGS_GREEN: BKItemData(
-        code=None,
+        code=0x0600045B,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_BGS_ORANGE: BKItemData(
-        code=None,
+        code=0x0600045C,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_BGS_PURPLE: BKItemData(
-        code=None,
+        code=0x0600045D,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_BGS_YELLOW: BKItemData(
-        code=None,
+        code=0x0600045E,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_FP_BLUE: BKItemData(
-        code=None,
+        code=0x0600055A,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_FP_GREEN: BKItemData(
-        code=None,
+        code=0x0600055B,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_FP_ORANGE: BKItemData(
-        code=None,
+        code=0x0600055C,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_FP_PURPLE: BKItemData(
-        code=None,
+        code=0x0600055D,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_FP_YELLOW: BKItemData(
-        code=None,
+        code=0x0600055E,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_GV_BLUE: BKItemData(
-        code=None,
+        code=0x0600075A,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_GV_GREEN: BKItemData(
-        code=None,
+        code=0x0600075B,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_GV_ORANGE: BKItemData(
-        code=None,
+        code=0x0600075C,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_GV_PURPLE: BKItemData(
-        code=None,
+        code=0x0600075D,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_GV_YELLOW: BKItemData(
-        code=None,
+        code=0x0600075E,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_MMM_BLUE: BKItemData(
-        code=None,
+        code=0x06000A5A,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_MMM_GREEN: BKItemData(
-        code=None,
+        code=0x06000A5B,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_MMM_ORANGE: BKItemData(
-        code=None,
+        code=0x06000A5C,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_MMM_PURPLE: BKItemData(
-        code=None,
+        code=0x06000A5D,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_MMM_YELLOW: BKItemData(
-        code=None,
+        code=0x06000A5E,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_RBB_BLUE: BKItemData(
-        code=None,
+        code=0x0600095A,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_RBB_GREEN: BKItemData(
-        code=None,
+        code=0x0600095B,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_RBB_ORANGE: BKItemData(
-        code=None,
+        code=0x0600095C,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_RBB_PURPLE: BKItemData(
-        code=None,
+        code=0x0600095D,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_RBB_YELLOW: BKItemData(
-        code=None,
+        code=0x0600095E,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_CCW_BLUE: BKItemData(
-        code=None,
+        code=0x0600085A,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_CCW_GREEN: BKItemData(
-        code=None,
+        code=0x0600085B,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_CCW_ORANGE: BKItemData(
-        code=None,
+        code=0x0600085C,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_CCW_PURPLE: BKItemData(
-        code=None,
+        code=0x0600085D,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_JINJO_CCW_YELLOW: BKItemData(
-        code=None,
+        code=0x0600085E,
         type=ItemClassification.progression,
-        can_create=lambda options: False
+        can_create=lambda options: options.jinjosanity.value
     ),
     ITEM_WITCH_SWITCH_MM: BKItemData(
         code=None,

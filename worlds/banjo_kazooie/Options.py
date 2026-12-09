@@ -49,6 +49,13 @@ class LevelUnlockMode(Choice):
     option_items = 1
     default = 0
 
+class Jinjosanity(DefaultOnToggle):
+    """Set whether Jinjos are items.
+
+    Rescuing a Jinjo is always a check. With this on, the Jinjos themselves are shuffled into the
+    item pool, and a world's Jinjo Jiggy is awarded once all five of its Jinjos are received."""
+    display_name = "Jinjosanity"
+
 class NoteDoorCostPercent(Range):
     """Note door costs, as a percentage of the base game's (50, 180, 260 ... 882)."""
     display_name = "Note Door Cost Percent"
@@ -131,6 +138,7 @@ class BKOptions(PerGameCommonOptions):
     level_unlock_mode: LevelUnlockMode
     furnace_fun_sanity: FurnaceFunSanity
     randomize_moves: RandomizeMoves
+    jinjosanity: Jinjosanity
     note_door_cost_percent: NoteDoorCostPercent
     level_unlock_cost_percent: LevelUnlockCostPercent
     starting_moves: StartingMoves

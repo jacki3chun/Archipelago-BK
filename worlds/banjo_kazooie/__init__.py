@@ -62,6 +62,10 @@ class BKWorld(World):
 
         mw.get_location(location, player).place_locked_item(self.create_item(item))
 
+    LEVEL_NAMES = {"MM": "Mumbo's Mountain", "TTC": "Treasure Trove Cove", "CC": "Clanker's Cavern",
+                   "BGS": "Bubblegloop Swamp", "FP": "Freezeezy Peak", "GV": "Gobi's Valley",
+                   "MMM": "Mad Monster Mansion", "RBB": "Rusty Bucket Bay", "CCW": "Click Clock Wood"}
+
     SPIRAL_MOUNTAIN_MOVES = [ITEM_JUMP, ITEM_FEATHERY_FLAP, ITEM_FLAP_FLIP, ITEM_SWIM, ITEM_CLIMB,
                              ITEM_BEAK_BARGE, ITEM_CLAW_SWIPE, ITEM_ROLL, ITEM_RAT_A_TAT_RAP]
 
@@ -239,6 +243,14 @@ class BKWorld(World):
             entrance = mw.get_entrance(entrance_name, player)
             entrance.access_rule = rule
 
+        # Jinjosanity: a world's Jinjo Jiggy needs its five Jinjo items.
+        if options.jinjosanity.value:
+            for level in ("MM", "TTC", "CC", "BGS", "FP", "GV", "MMM", "RBB", "CCW"):
+                jinjos = [item_name for item_name in item_data_table
+                          if item_name.startswith(f"{self.LEVEL_NAMES[level]} ") and item_name.endswith(" Jinjo")]
+                location_rules = dict(location_rules)
+                location_rules[f"{level} Jinjo Jiggy"] = (lambda names: lambda state: state.has_all(names, player))(jinjos)
+
         for location in mw.get_locations(player):
             name = location.name
             if name in location_rules and location_data_table[name].can_create(self.options):
@@ -289,6 +301,7 @@ class BKWorld(World):
             "goal_notes": self.options.goal_notes.value,
             "goal_jinjos": self.options.goal_jinjos.value,
             "death_link": self.options.death_link.value,
+            "jinjosanity": self.options.jinjosanity.value,
             "note_door_costs": ",".join(str(c) for c in note_door_costs(self.options)),
             "level_unlock_thresholds": ",".join(str(c) for c in level_unlock_thresholds(self.options)),
         }
