@@ -49,6 +49,21 @@ class LevelUnlockMode(Choice):
     option_items = 1
     default = 0
 
+class NoteDoorCostPercent(Range):
+    """Note door costs, as a percentage of the base game's (50, 180, 260 ... 882)."""
+    display_name = "Note Door Cost Percent"
+    range_start = 10
+    range_end = 100
+    default = 100
+
+class LevelUnlockCostPercent(Range):
+    """Jiggies needed to unlock each world in threshold mode, as a percentage of the base game's
+    puzzle costs (3, 8, 15, 23, 32, 42, 54, 69, then 94 for the final battle)."""
+    display_name = "Level Unlock Cost Percent"
+    range_start = 10
+    range_end = 100
+    default = 100
+
 class FurnaceFunSanity(Toggle):
     """Set whether Furnace Fun board tiles are individual locations.
     
@@ -89,10 +104,12 @@ class GoalJiggies(Range):
     default = 0
 
 class GoalNotes(Range):
-    """Number of Notes that must be received to complete the goal (0 = not required)."""
+    """Number of Notes that must be received to complete the goal (0 = not required).
+
+    At most 890 of the 900: a goal needing every Note leaves the generator no room to place them."""
     display_name = "Goal: Notes"
     range_start = 0
-    range_end = 900
+    range_end = 890
     default = 0
 
 class GoalJinjos(Range):
@@ -114,6 +131,8 @@ class BKOptions(PerGameCommonOptions):
     level_unlock_mode: LevelUnlockMode
     furnace_fun_sanity: FurnaceFunSanity
     randomize_moves: RandomizeMoves
+    note_door_cost_percent: NoteDoorCostPercent
+    level_unlock_cost_percent: LevelUnlockCostPercent
     starting_moves: StartingMoves
     goal_defeat_gruntilda: GoalDefeatGruntilda
     goal_jiggies: GoalJiggies

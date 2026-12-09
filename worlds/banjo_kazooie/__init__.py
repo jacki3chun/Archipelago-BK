@@ -5,6 +5,7 @@ from BaseClasses import Region, Tutorial, CollectionState
 from worlds.AutoWorld import WebWorld, World
 from .Items import BKItem, item_data_table, item_table, code_to_item_table
 from .Locations import BKLocation, BKLocationData, num_total_extra_locs, location_data_table, extra_location_table, extra_location_table_old_names, location_table, code_to_location_table, locked_locations
+from .LairCosts import note_door_costs, level_unlock_thresholds
 from .Options import BKOptions
 from .Regions import region_data_table, get_exit
 from .NormalRules import *
@@ -74,6 +75,20 @@ class BKWorld(World):
                     if data.code is not None and (data.code & 0xFF000000) == 0x04000000 and data.can_create(self.options)]
         return []
 
+    def progression_notes(self) -> int:
+        # With notesanity, enough Notes must be progression for the costliest door and the goal;
+        # the rest of the 900 stay filler.
+        if not self.options.notesanity.value:
+            return 900
+        return min(900, max(750, max(note_door_costs(self.options)), self.options.goal_notes.value))
+
+    def item_count(self, name: str, default: int) -> int:
+        if name == ITEM_NOTE:
+            return self.progression_notes()
+        if name == ITEM_NOTE_FILLER:
+            return 900 - self.progression_notes()
+        return default
+
     def is_unshuffled_move(self, code: int) -> bool:
         # Move items are 0x04000000 | ability, the same ID as the molehill that teaches the move.
         return not self.options.randomize_moves.value and (code & 0xFF000000) == 0x04000000
@@ -94,7 +109,7 @@ class BKWorld(World):
             if name in starting:
                 continue
             if item.code and item.can_create(self.options) and not self.is_unshuffled_move(item.code):
-                while item_pool_count[name] < item.num_exist:
+                while item_pool_count[name] < self.item_count(name, item.num_exist):
                     item_pool.append(self.create_item(name))
                     item_pool_count[name] += 1
 
@@ -239,7 +254,7 @@ class BKWorld(World):
         need_grunty = bool(options.goal_defeat_gruntilda.value)
         # Logic counts progression copies only: 2 Jiggies and, with notesanity, 150 Notes are filler.
         need_jiggies = min(options.goal_jiggies.value, item_data_table[ITEM_JIGGY].num_exist)
-        need_notes = min(options.goal_notes.value, 750 if options.notesanity.value else 900)
+        need_notes = min(options.goal_notes.value, self.progression_notes())
         need_jinjos = options.goal_jinjos.value
         jinjo_locations = [name for name, data in location_data_table.items()
                            if data.address is not None and (data.address & 0xFF000000) == 0x06000000]
@@ -274,4 +289,6 @@ class BKWorld(World):
             "goal_notes": self.options.goal_notes.value,
             "goal_jinjos": self.options.goal_jinjos.value,
             "death_link": self.options.death_link.value,
+            "note_door_costs": ",".join(str(c) for c in note_door_costs(self.options)),
+            "level_unlock_thresholds": ",".join(str(c) for c in level_unlock_thresholds(self.options)),
         }

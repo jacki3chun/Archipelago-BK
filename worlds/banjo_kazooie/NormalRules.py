@@ -1,3 +1,4 @@
+from .LairCosts import note_door_costs, level_unlock_thresholds
 from .Constants import *
 
 def rgn_connection_string(rgn1, rgn2):
@@ -80,7 +81,7 @@ def can_reach_fp_puzzle_from_world_room(state, player):
 
 def can_reach_gv_puzzle_from_world_room(state, player):
     return (
-        state.has(ITEM_NOTE, player, 290)
+        state.has(ITEM_NOTE, player, note_door_costs(options)[3])
     )
 
 def can_reach_gv_rest_of_level(state, player):
@@ -91,7 +92,7 @@ def can_reach_gv_rest_of_level(state, player):
 
 def can_reach_mmm_puzzle_from_world_room(state, player):
     return (
-        state.has(ITEM_NOTE, player, 380) and
+        state.has(ITEM_NOTE, player, note_door_costs(options)[4]) and
         state.has(ITEM_SWIM, player) and
         state.has(ITEM_JUMP, player) and
         (
@@ -336,22 +337,22 @@ def get_region_rules(player, options):
 
         rgn_connection_string(RGN_GRUNTILDAS_LAIR_50_NOTE_DOOR, RGN_GRUNTILDAS_LAIR_180_NOTE_DOOR):
             lambda state: (
-                state.has(ITEM_NOTE, player, 150) and
+                state.has(ITEM_NOTE, player, note_door_costs(options)[1]) and
                 state.has(ITEM_TALON_TROT, player)
             ),
 
         rgn_connection_string(RGN_GRUNTILDAS_LAIR_180_NOTE_DOOR, RGN_GRUNTILDAS_LAIR_260_NOTE_DOOR):
             lambda state: (
-                state.has(ITEM_NOTE, player, 220) and
+                state.has(ITEM_NOTE, player, note_door_costs(options)[2]) and
                 state.has(ITEM_SHOCK_SPRING_JUMP, player)
             ),
 
         rgn_connection_string(RGN_GRUNTILDAS_LAIR_260_NOTE_DOOR, RGN_GRUNTILDAS_LAIR_350_NOTE_DOOR):
-            lambda state: state.has(ITEM_NOTE, player, 290),
+            lambda state: state.has(ITEM_NOTE, player, note_door_costs(options)[3]),
 
         rgn_connection_string(RGN_GRUNTILDAS_LAIR_260_NOTE_DOOR, RGN_GRUNTILDAS_LAIR_450_NOTE_DOOR):
             lambda state: (
-                state.has(ITEM_NOTE, player, 380) or
+                state.has(ITEM_NOTE, player, note_door_costs(options)[4]) or
                 (
                     state.has(ITEM_CAULDRON_GREEN, player) and
                     state.has(ITEM_EGGS, player) and
@@ -362,12 +363,12 @@ def get_region_rules(player, options):
         rgn_connection_string(RGN_GRUNTILDAS_LAIR_450_NOTE_DOOR, RGN_GRUNTILDAS_LAIR_640_NOTE_DOOR):
             lambda state: (
                 can_hit_two_water_switches(state, player) and
-                state.has(ITEM_NOTE, player, 540)
+                state.has(ITEM_NOTE, player, note_door_costs(options)[5])
             ),
 
         rgn_connection_string(RGN_GRUNTILDAS_LAIR_640_NOTE_DOOR, RGN_GRUNTILDAS_LAIR_765_NOTE_DOOR):
             lambda state: (
-                state.has(ITEM_NOTE, player, 690) and
+                state.has(ITEM_NOTE, player, note_door_costs(options)[7]) and
                 state.has(ITEM_FLAP_FLIP, player)
             ),
 
@@ -376,12 +377,12 @@ def get_region_rules(player, options):
 
         rgn_connection_string(RGN_GRUNTILDAS_LAIR_FURNACE_FUN, RGN_GRUNTILDAS_LAIR_810_NOTE_DOOR):
             lambda state: (
-                state.has(ITEM_NOTE, player, 705) or
+                state.has(ITEM_NOTE, player, note_door_costs(options)[8]) or
                 state.has(ITEM_CAULDRON_YELLOW, player)
             ),
 
         rgn_connection_string(RGN_GRUNTILDAS_LAIR_810_NOTE_DOOR, RGN_GRUNTILDAS_LAIR_882_NOTE_DOOR):
-            lambda state: state.has(ITEM_NOTE, player, 750),
+            lambda state: state.has(ITEM_NOTE, player, note_door_costs(options)[11]),
 
         # === Reverse Note Door Connections (no notes needed walking back) ===
 
@@ -389,10 +390,10 @@ def get_region_rules(player, options):
             lambda state: state.has(ITEM_JUMP, player),
 
         rgn_connection_string(RGN_GRUNTILDAS_LAIR_450_NOTE_DOOR, RGN_GRUNTILDAS_LAIR_350_NOTE_DOOR):
-            lambda state: state.has(ITEM_NOTE, player, 290),
+            lambda state: state.has(ITEM_NOTE, player, note_door_costs(options)[3]),
 
         rgn_connection_string(RGN_GRUNTILDAS_LAIR_350_NOTE_DOOR, RGN_GRUNTILDAS_LAIR_260_NOTE_DOOR):
-            lambda state: state.has(ITEM_NOTE, player, 290),
+            lambda state: state.has(ITEM_NOTE, player, note_door_costs(options)[3]),
 
         rgn_connection_string(RGN_GRUNTILDAS_LAIR_260_NOTE_DOOR, RGN_GRUNTILDAS_LAIR_180_NOTE_DOOR):
             lambda state: True,
@@ -404,7 +405,7 @@ def get_region_rules(player, options):
 
         rgn_connection_string(RGN_GRUNTILDAS_LAIR_50_NOTE_DOOR, RGN_GRUNTILDAS_LAIR_350_NOTE_DOOR):
             lambda state: (
-                state.has(ITEM_NOTE, player, 290) and
+                state.has(ITEM_NOTE, player, note_door_costs(options)[3]) and
                 state.has(ITEM_CAULDRON_PURPLE, player)
             ),
 
@@ -469,7 +470,7 @@ def get_region_rules(player, options):
         rgn_connection_string(RGN_GRUNTILDAS_LAIR_350_NOTE_DOOR, RGN_MAD_MONSTER_MANSION):
             lambda state: (
                 state.has(ITEM_OPEN_MMM, player) and
-                state.has(ITEM_NOTE, player, 290)
+                state.has(ITEM_NOTE, player, note_door_costs(options)[3])
             ),
 
         rgn_connection_string(RGN_GRUNTILDAS_LAIR_450_NOTE_DOOR, RGN_RUSTY_BUCKET_BAY):
@@ -9781,7 +9782,7 @@ def get_location_rules(player, options):
             lambda state:
             (
                 state.has(ITEM_JIGGY, player, 4) and
-                state.has(ITEM_NOTE, player, 750) and
+                state.has(ITEM_NOTE, player, note_door_costs(options)[11]) and
                 state.has(ITEM_CAULDRON_ORANGE, player) and
                 state.has(ITEM_FLAP_FLIP, player)
             ),
@@ -9862,62 +9863,62 @@ def get_location_rules(player, options):
         LOC_NOTE_DOOR_50:
             lambda state:
             (
-                state.has(ITEM_NOTE, player, 40)
+                state.has(ITEM_NOTE, player, note_door_costs(options)[0])
             ),
         LOC_NOTE_DOOR_180:
             lambda state:
             (
-                state.has(ITEM_NOTE, player, 150)
+                state.has(ITEM_NOTE, player, note_door_costs(options)[1])
             ),
         LOC_NOTE_DOOR_260:
             lambda state:
             (
-                state.has(ITEM_NOTE, player, 220)
+                state.has(ITEM_NOTE, player, note_door_costs(options)[2])
             ),
         LOC_NOTE_DOOR_350:
             lambda state:
             (
-                state.has(ITEM_NOTE, player, 290)
+                state.has(ITEM_NOTE, player, note_door_costs(options)[3])
             ),
         LOC_NOTE_DOOR_450:
             lambda state:
             (
-                state.has(ITEM_NOTE, player, 380)
+                state.has(ITEM_NOTE, player, note_door_costs(options)[4])
             ),
         LOC_NOTE_DOOR_640:
             lambda state:
             (
-                state.has(ITEM_NOTE, player, 540)
+                state.has(ITEM_NOTE, player, note_door_costs(options)[5])
             ),
         LOC_NOTE_DOOR_765:
             lambda state:
             (
-                state.has(ITEM_NOTE, player, 650)
+                state.has(ITEM_NOTE, player, note_door_costs(options)[6])
             ),
         LOC_NOTE_DOOR_810:
             lambda state:
             (
-                state.has(ITEM_NOTE, player, 690)
+                state.has(ITEM_NOTE, player, note_door_costs(options)[7])
             ),
         LOC_NOTE_DOOR_828:
             lambda state:
             (
-                state.has(ITEM_NOTE, player, 705)
+                state.has(ITEM_NOTE, player, note_door_costs(options)[8])
             ),
         LOC_NOTE_DOOR_846:
             lambda state:
             (
-                state.has(ITEM_NOTE, player, 720)
+                state.has(ITEM_NOTE, player, note_door_costs(options)[9])
             ),
         LOC_NOTE_DOOR_864:
             lambda state:
             (
-                state.has(ITEM_NOTE, player, 730)
+                state.has(ITEM_NOTE, player, note_door_costs(options)[10])
             ),
         LOC_NOTE_DOOR_882:
             lambda state:
             (
-                state.has(ITEM_NOTE, player, 750)
+                state.has(ITEM_NOTE, player, note_door_costs(options)[11])
             ),
 
         # Brentilda Locations
@@ -9925,7 +9926,7 @@ def get_location_rules(player, options):
         # Brentilda 1 - TTC/CC Puzzle Room
         LOC_BRENTILDA_1_FACT_1:
             lambda state: (
-                state.has(ITEM_NOTE, player, 40) and
+                state.has(ITEM_NOTE, player, note_door_costs(options)[0]) and
                 (
                 state.has(ITEM_TALON_TROT, player) or
                 talon_lobby(state, player, options)
@@ -9934,7 +9935,7 @@ def get_location_rules(player, options):
 
         LOC_BRENTILDA_1_FACT_2:
             lambda state: (
-                state.has(ITEM_NOTE, player, 40) and
+                state.has(ITEM_NOTE, player, note_door_costs(options)[0]) and
                 (
                 state.has(ITEM_TALON_TROT, player) or
                 talon_lobby(state, player, options)
@@ -9942,7 +9943,7 @@ def get_location_rules(player, options):
             ),
         LOC_BRENTILDA_1_FACT_3:
             lambda state: (
-                state.has(ITEM_NOTE, player, 40) and
+                state.has(ITEM_NOTE, player, note_door_costs(options)[0]) and
                 (
                 state.has(ITEM_TALON_TROT, player) or
                 talon_lobby(state, player, options)
@@ -9951,7 +9952,7 @@ def get_location_rules(player, options):
         # Brentilda 2 - CCW Puzzle Room
         LOC_BRENTILDA_2_FACT_1:
             lambda state: (
-                state.has(ITEM_NOTE, player, 40) and
+                state.has(ITEM_NOTE, player, note_door_costs(options)[0]) and
                 state.has(ITEM_SWIM, player) and
                 (
                 state.has(ITEM_TALON_TROT, player) or
@@ -9960,7 +9961,7 @@ def get_location_rules(player, options):
             ),
         LOC_BRENTILDA_2_FACT_2:
             lambda state: (
-                state.has(ITEM_NOTE, player, 40) and
+                state.has(ITEM_NOTE, player, note_door_costs(options)[0]) and
                 state.has(ITEM_SWIM, player) and
                 (
                 state.has(ITEM_TALON_TROT, player) or
@@ -9969,7 +9970,7 @@ def get_location_rules(player, options):
             ),
         LOC_BRENTILDA_2_FACT_3:
             lambda state: (
-                state.has(ITEM_NOTE, player, 40) and
+                state.has(ITEM_NOTE, player, note_door_costs(options)[0]) and
                 state.has(ITEM_SWIM, player) and
                 (
                 state.has(ITEM_TALON_TROT, player) or
@@ -10080,23 +10081,23 @@ def get_location_rules(player, options):
 
         # Level unlock thresholds - require jiggy counts
         LOC_LEVEL_UNLOCK_1:
-            lambda state: state.has(ITEM_JIGGY, player, 3),
+            lambda state: state.has(ITEM_JIGGY, player, level_unlock_thresholds(options)[0]),
         LOC_LEVEL_UNLOCK_2:
-            lambda state: state.has(ITEM_JIGGY, player, 8),
+            lambda state: state.has(ITEM_JIGGY, player, level_unlock_thresholds(options)[1]),
         LOC_LEVEL_UNLOCK_3:
-            lambda state: state.has(ITEM_JIGGY, player, 15),
+            lambda state: state.has(ITEM_JIGGY, player, level_unlock_thresholds(options)[2]),
         LOC_LEVEL_UNLOCK_4:
-            lambda state: state.has(ITEM_JIGGY, player, 23),
+            lambda state: state.has(ITEM_JIGGY, player, level_unlock_thresholds(options)[3]),
         LOC_LEVEL_UNLOCK_5:
-            lambda state: state.has(ITEM_JIGGY, player, 32),
+            lambda state: state.has(ITEM_JIGGY, player, level_unlock_thresholds(options)[4]),
         LOC_LEVEL_UNLOCK_6:
-            lambda state: state.has(ITEM_JIGGY, player, 42),
+            lambda state: state.has(ITEM_JIGGY, player, level_unlock_thresholds(options)[5]),
         LOC_LEVEL_UNLOCK_7:
-            lambda state: state.has(ITEM_JIGGY, player, 54),
+            lambda state: state.has(ITEM_JIGGY, player, level_unlock_thresholds(options)[6]),
         LOC_LEVEL_UNLOCK_8:
-            lambda state: state.has(ITEM_JIGGY, player, 69),
+            lambda state: state.has(ITEM_JIGGY, player, level_unlock_thresholds(options)[7]),
         LOC_LEVEL_UNLOCK_9:
-            lambda state: state.has(ITEM_JIGGY, player, 94),
+            lambda state: state.has(ITEM_JIGGY, player, level_unlock_thresholds(options)[8]),
 
         # Vile Hole
         # Vile Holes (grid layout A1-F4)
