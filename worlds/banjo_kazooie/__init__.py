@@ -40,10 +40,17 @@ class BKWorld(World):
     item_name_to_id = item_table
 
     def generate_early(self):
-        early_items = [ITEM_TALON_TROT]
+        # With every goal requirement turned off, defeating Gruntilda is the goal.
+        o = self.options
+        if not (o.goal_defeat_gruntilda.value or o.goal_jiggies.value or o.goal_notes.value or o.goal_jinjos.value):
+            o.goal_defeat_gruntilda.value = 1
 
-        for item in early_items:
-            self.multiworld.local_early_items[self.player][item] = 1
+        # Unshuffled moves stay at their molehills, so there is nothing to place early.
+        if self.options.randomize_moves.value and self.options.starting_moves.value != 2:
+            early_items = [ITEM_TALON_TROT]
+
+            for item in early_items:
+                self.multiworld.local_early_items[self.player][item] = 1
     
     def create_item(self, name: str) -> BKItem:
         return BKItem(name, item_data_table[name].type, item_data_table[name].code, self.player)
@@ -54,15 +61,39 @@ class BKWorld(World):
 
         mw.get_location(location, player).place_locked_item(self.create_item(item))
 
+    SPIRAL_MOUNTAIN_MOVES = [ITEM_JUMP, ITEM_FEATHERY_FLAP, ITEM_FLAP_FLIP, ITEM_SWIM, ITEM_CLIMB,
+                             ITEM_BEAK_BARGE, ITEM_CLAW_SWIPE, ITEM_ROLL, ITEM_RAT_A_TAT_RAP]
+
+    def starting_moves(self) -> List[str]:
+        if not self.options.randomize_moves.value:
+            return []
+        if self.options.starting_moves.value == 1:
+            return self.SPIRAL_MOUNTAIN_MOVES
+        if self.options.starting_moves.value == 2:
+            return [name for name, data in item_data_table.items()
+                    if data.code is not None and (data.code & 0xFF000000) == 0x04000000 and data.can_create(self.options)]
+        return []
+
+    def is_unshuffled_move(self, code: int) -> bool:
+        # Move items are 0x04000000 | ability, the same ID as the molehill that teaches the move.
+        return not self.options.randomize_moves.value and (code & 0xFF000000) == 0x04000000
+
     def create_items(self) -> None:
         mw = self.multiworld
         player = self.player
+
+        # Starting moves are given up front instead of being placed; filler takes their place.
+        starting = self.starting_moves()
+        for name in starting:
+            mw.push_precollected(self.create_item(name))
 
         item_pool: List[BKItem] = []
         item_pool_count: Dict[str, int] = {}
         for name, item in item_data_table.items():
             item_pool_count[name] = 0
-            if item.code and item.can_create(self.options):
+            if name in starting:
+                continue
+            if item.code and item.can_create(self.options) and not self.is_unshuffled_move(item.code):
                 while item_pool_count[name] < item.num_exist:
                     item_pool.append(self.create_item(name))
                     item_pool_count[name] += 1
@@ -100,6 +131,12 @@ class BKWorld(World):
                 continue
 
             self.place(location_name, location_data_table[location_name].locked_item)
+
+        if not self.options.randomize_moves.value:
+            for location_name, location_data in location_data_table.items():
+                if location_data.address is not None and self.is_unshuffled_move(location_data.address) \
+                        and location_data.can_create(self.options):
+                    self.place(location_name, code_to_item_table[location_data.address])
 
         if not self.options.notesanity.value:
             for location_name, location_data in location_data_table.items():
@@ -174,7 +211,7 @@ class BKWorld(World):
         mw = self.multiworld
         options = self.options
 
-        mw.completion_condition[player] = lambda state: state.has("Victory", player)
+        mw.completion_condition[player] = self.goal_rule()
 
         if (self.options.logic_difficulty.value == 4):
             return
@@ -196,10 +233,45 @@ class BKWorld(World):
                 if old_name in location_rules:
                     location.access_rule = location_rules[old_name]
 
+    def goal_rule(self):
+        player = self.player
+        options = self.options
+        need_grunty = bool(options.goal_defeat_gruntilda.value)
+        # Logic counts progression copies only: 2 Jiggies and, with notesanity, 150 Notes are filler.
+        need_jiggies = min(options.goal_jiggies.value, item_data_table[ITEM_JIGGY].num_exist)
+        need_notes = min(options.goal_notes.value, 750 if options.notesanity.value else 900)
+        need_jinjos = options.goal_jinjos.value
+        jinjo_locations = [name for name, data in location_data_table.items()
+                           if data.address is not None and (data.address & 0xFF000000) == 0x06000000]
+
+        def rule(state: CollectionState) -> bool:
+            if need_grunty and not state.has("Victory", player):
+                return False
+            if need_jiggies and not state.has(ITEM_JIGGY, player, need_jiggies):
+                return False
+            if need_notes and not state.has(ITEM_NOTE, player, need_notes):
+                return False
+            if need_jinjos:
+                reached = 0
+                for name in jinjo_locations:
+                    if state.can_reach_location(name, player):
+                        reached += 1
+                if reached < need_jinjos:
+                    return False
+            return True
+
+        return rule
+
     def fill_slot_data(self):
         return {
             "talon_lobby": self.options.talon_lobby.value,
             "extra_locations": self.options.extra_locations.value,
             "level_unlock_mode": self.options.level_unlock_mode.value,
             "furnace_fun_sanity": self.options.furnace_fun_sanity.value,
+            "randomize_moves": self.options.randomize_moves.value,
+            "goal_defeat_gruntilda": self.options.goal_defeat_gruntilda.value,
+            "goal_jiggies": self.options.goal_jiggies.value,
+            "goal_notes": self.options.goal_notes.value,
+            "goal_jinjos": self.options.goal_jinjos.value,
+            "death_link": self.options.death_link.value,
         }

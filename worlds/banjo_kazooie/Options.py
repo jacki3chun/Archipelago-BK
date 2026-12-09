@@ -56,6 +56,52 @@ class FurnaceFunSanity(Toggle):
     when answered correctly. Adds 77 locations."""
     display_name = "Furnace Fun Sanity"
 
+class RandomizeMoves(DefaultOnToggle):
+    """Set whether Bottles' moves are shuffled into the item pool.
+
+    When off, each molehill teaches its own move, as in the base game."""
+    display_name = "Randomize Moves"
+
+class StartingMoves(Choice):
+    """Moves given at the start when moves are randomized.
+
+    None: start with no moves.
+    Spiral Mountain: start with the 9 moves Bottles teaches in Spiral Mountain (Jump, Feathery Flap,
+    Flap Flip, Swim, Climb, Beak Barge, Claw Swipe, Roll, Rat-a-Tat Rap).
+    All: start with every move."""
+    display_name = "Starting Moves"
+    option_none = 0
+    option_spiral_mountain = 1
+    option_all = 2
+    default = 0
+
+class GoalDefeatGruntilda(DefaultOnToggle):
+    """Require defeating Gruntilda to complete the goal.
+
+    Every goal requirement that is enabled must be met. If none are, defeating Gruntilda is the goal."""
+    display_name = "Goal: Defeat Gruntilda"
+
+class GoalJiggies(Range):
+    """Number of Jiggies that must be received to complete the goal (0 = not required)."""
+    display_name = "Goal: Jiggies"
+    range_start = 0
+    range_end = 100
+    default = 0
+
+class GoalNotes(Range):
+    """Number of Notes that must be received to complete the goal (0 = not required)."""
+    display_name = "Goal: Notes"
+    range_start = 0
+    range_end = 900
+    default = 0
+
+class GoalJinjos(Range):
+    """Number of Jinjos that must be rescued to complete the goal (0 = not required)."""
+    display_name = "Goal: Jinjos"
+    range_start = 0
+    range_end = 45
+    default = 0
+
 @dataclass
 class BKOptions(PerGameCommonOptions):
     start_inventory_from_pool: StartInventoryPool
@@ -67,3 +113,10 @@ class BKOptions(PerGameCommonOptions):
     extra_locations: ExtraLocations
     level_unlock_mode: LevelUnlockMode
     furnace_fun_sanity: FurnaceFunSanity
+    randomize_moves: RandomizeMoves
+    starting_moves: StartingMoves
+    goal_defeat_gruntilda: GoalDefeatGruntilda
+    goal_jiggies: GoalJiggies
+    goal_notes: GoalNotes
+    goal_jinjos: GoalJinjos
+    death_link: DeathLink
