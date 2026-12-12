@@ -1,7 +1,7 @@
 from typing import Any, List, Optional, Set
 from typing import Dict
 
-from BaseClasses import Region, Tutorial, CollectionState, ItemClassification
+from BaseClasses import Region, Tutorial, CollectionState, ItemClassification, LocationProgressType
 from worlds.AutoWorld import WebWorld, World
 from .Items import BKItem, item_data_table, item_table, code_to_item_table
 from .Locations import BKLocation, BKLocationData, num_total_extra_locs, location_data_table, extra_location_table, extra_location_table_old_names, location_table, code_to_location_table, locked_locations
@@ -294,7 +294,8 @@ class BKWorld(World):
         state = CollectionState(mw)
         sphere0_locations = [
             loc for region in mw.regions if region.player == player
-            for loc in region.locations if not loc.item and loc.can_reach(state)
+            for loc in region.locations
+            if not loc.item and loc.progress_type != LocationProgressType.EXCLUDED and loc.can_reach(state)
         ]
 
         if sphere0_locations:
@@ -375,7 +376,9 @@ class BKWorld(World):
                     for item in items:
                         if item.name != name and not item.location:
                             state.collect(item, True)
-                    locations = mw.get_unfilled_locations(player)
+                    # Excluded locations (the player's exclude_locations) only ever get filler.
+                    locations = [location for location in mw.get_unfilled_locations(player)
+                                 if location.progress_type != LocationProgressType.EXCLUDED]
                     self.random.shuffle(locations)
                     fill_restrictive(mw, state, locations, batch, single_player_placement=True, lock=True,
                                      allow_excluded=False, name=f"Banjo-Kazooie {name}")
