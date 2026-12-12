@@ -1,7 +1,7 @@
-from typing import List
+from typing import Any, List, Optional, Set
 from typing import Dict
 
-from BaseClasses import Region, Tutorial, CollectionState
+from BaseClasses import Region, Tutorial, CollectionState, ItemClassification
 from worlds.AutoWorld import WebWorld, World
 from .Items import BKItem, item_data_table, item_table, code_to_item_table
 from .Locations import BKLocation, BKLocationData, num_total_extra_locs, location_data_table, extra_location_table, extra_location_table_old_names, location_table, code_to_location_table, locked_locations
@@ -10,6 +10,7 @@ from .Options import BKOptions
 from .Regions import region_data_table, get_exit
 from .NormalRules import *
 from .Constants import *
+
 
 class BKWebWorld(WebWorld):
     
@@ -40,7 +41,30 @@ class BKWorld(World):
     location_name_to_id = location_table
     item_name_to_id = item_table
 
+    # Universal Tracker: it rebuilds this world from the slot data (no YAML needed) to show
+    # which locations are in logic.
+    ut_can_gen_without_yaml = True
+
+    # Options that shape locations, items or logic; all are in the slot data for the tracker.
+    LOGIC_OPTIONS = [
+        "logic_difficulty", "notesanity", "talon_lobby", "extra_locations", "level_unlock_mode",
+        "furnace_fun_sanity", "randomize_moves", "starting_moves", "jinjosanity",
+        "note_door_cost_percent", "level_unlock_cost_percent",
+        "goal_defeat_gruntilda", "goal_jiggies", "goal_notes", "goal_jinjos",
+    ]
+
+    @staticmethod
+    def interpret_slot_data(slot_data: Dict[str, Any]) -> Dict[str, Any]:
+        return slot_data
+
     def generate_early(self):
+        # Universal Tracker passes the slot data of the seed being tracked.
+        passthrough = getattr(self.multiworld, "re_gen_passthrough", {}).get(self.game)
+        if passthrough:
+            for name in self.LOGIC_OPTIONS:
+                if name in passthrough:
+                    getattr(self.options, name).value = passthrough[name]
+
         # With every goal requirement turned off, defeating Gruntilda is the goal.
         o = self.options
         if not (o.goal_defeat_gruntilda.value or o.goal_jiggies.value or o.goal_notes.value or o.goal_jinjos.value):
@@ -86,7 +110,15 @@ class BKWorld(World):
             return 900
         return min(900, max(750, max(note_door_costs(self.options)), self.options.goal_notes.value))
 
+    # The mod's Mumbo checks the Mumbo Tokens received but doesn't take them, so the costliest
+    # transformation (the Bee, 25) is the most the logic ever needs; the other Tokens are filler.
+    PROGRESSION_TOKENS = 25
+
     def item_count(self, name: str, default: int) -> int:
+        if name == ITEM_MUMBO_TOKEN:
+            return self.PROGRESSION_TOKENS
+        if name == ITEM_MUMBO_TOKEN_FILLER:
+            return 116 - self.PROGRESSION_TOKENS
         if name == ITEM_NOTE:
             return self.progression_notes()
         if name == ITEM_NOTE_FILLER:
@@ -112,7 +144,8 @@ class BKWorld(World):
             item_pool_count[name] = 0
             if name in starting:
                 continue
-            if item.code and item.can_create(self.options) and not self.is_unshuffled_move(item.code):
+            if item.code and item.can_create(self.options) and not self.is_unshuffled_move(item.code) \
+                    and self.item_supported(name, item.code):
                 while item_pool_count[name] < self.item_count(name, item.num_exist):
                     item_pool.append(self.create_item(name))
                     item_pool_count[name] += 1
@@ -129,6 +162,60 @@ class BKWorld(World):
         if filler_needed > 0:
             self.create_and_add_filler_items(filler_needed)
 
+    # The location and item kinds the game mod handles (ID top byte; see the mod's README). Others
+    # are left out until the mod supports them, so a seed never depends on them.
+    SUPPORTED_LOCATION_KINDS = {
+        0x00,  # Jiggies
+        0x01,  # Notes
+        0x02,  # Empty Honeycombs
+        0x03,  # Mumbo Tokens
+        0x04,  # molehills
+        0x05,  # Stop 'n' Swop eggs and the Ice Key
+        0x06,  # Jinjos
+        0x0C,  # Blubber's gold and the Double Health puzzle
+        0x0D,  # Extra Lives and Mumbo's transformations
+        0x0E,  # witch switches
+        0x0F,  # warp cauldron warps
+        0x10,  # Lair water switches
+        0x11,  # GV's SNS switch
+        0x12,  # FP's presents
+        0x13,  # CCW's caterpillars
+        0x14,  # CCW's acorns
+        0x15,  # Chimpy's orange
+        0x16,  # note doors
+        0x17,  # warp cauldron activations
+        0x18,  # Level Unlock thresholds
+        0x19,  # Brentilda's facts
+        0x1A,  # Cheato's spells
+        0x1B,  # CCW's season switches and BGS's Mr. Vile holes
+        0x1C,  # Furnace Fun tiles
+    }
+    SUPPORTED_LOCATIONS: Set[int] = set()
+    # Items the logic uses that the mod doesn't apply yet: they come from these locations instead,
+    # as events, the way the base game gives them. Each location stops being a check. (None now.)
+    VANILLA_EVENTS: Dict[str, str] = {}
+
+    def location_supported(self, name: str, address: Optional[int]) -> bool:
+        return address is None or name in self.VANILLA_EVENTS or (address >> 24) in self.SUPPORTED_LOCATION_KINDS \
+            or address in self.SUPPORTED_LOCATIONS
+
+    @staticmethod
+    def item_supported(name: str, code: Optional[int]) -> bool:
+        if code is None:
+            return True
+        if name in (ITEM_JIGGY, ITEM_JIGGY_FILLER, ITEM_MUMBO_TOKEN, ITEM_MUMBO_TOKEN_FILLER, ITEM_NOTE,
+                    ITEM_NOTE_FILLER, ITEM_EMPTY_HONEYCOMB):
+            return True
+        kind = code >> 24
+        if kind in (0x04, 0x05, 0x06):  # moves, Stop 'n' Swop unlocks, Jinjos
+            return True
+        return (0x0001FFE3 <= code <= 0x0001FFEB  # Open items
+                or 0x0001FBF1 <= code <= 0x0001FBF5  # refills
+                or 0x0001FFD0 <= code <= 0x0001FFD3  # warp cauldrons
+                or 0x0001FFB0 <= code <= 0x0001FFB4  # Mumbo's transformations
+                or 0x0001FFC0 <= code <= 0x0001FFC3  # CCW's seasons
+                or code == 0x0001FBE9)  # Double Health
+
     def create_regions(self) -> None:
         player = self.player
         mw = self.multiworld
@@ -140,10 +227,17 @@ class BKWorld(World):
         for region_name, region_data in region_data_table.items():
             region = mw.get_region(region_name, player)
             region.add_locations({
-                location_name: location_data.address for location_name, location_data in location_data_table.items()
+                location_name: (None if location_name in self.VANILLA_EVENTS else location_data.address)
+                for location_name, location_data in location_data_table.items()
                 if location_data.region == region_name and location_data.can_create(self.options)
+                and self.location_supported(location_name, location_data.address)
             }, BKLocation)
             region.add_exits(region_data.connecting_regions)
+
+        for location_name, item_name in self.VANILLA_EVENTS.items():
+            if location_data_table[location_name].can_create(self.options):
+                mw.get_location(location_name, player).place_locked_item(
+                    BKItem(item_name, ItemClassification.progression, None, player))
 
         for location_name, location_data in locked_locations.items():
             if not location_data.can_create(self.options):
@@ -181,7 +275,7 @@ class BKWorld(World):
                 LOC_LEVEL_UNLOCK_4, LOC_LEVEL_UNLOCK_5, LOC_LEVEL_UNLOCK_6,
                 LOC_LEVEL_UNLOCK_7, LOC_LEVEL_UNLOCK_8,
             ]
-            self.random.shuffle(world_items)
+            world_items = self.unlock_order(world_items)
             for loc_name, item_name in zip(world_locations, world_items):
                 loc = mw.get_location(loc_name, player)
                 item = next((i for i in mw.itempool if i.player == player and i.name == item_name), None)
@@ -210,12 +304,93 @@ class BKWorld(World):
                 loc.place_locked_item(jiggy)
                 mw.itempool.remove(jiggy)
 
+        # Nearly every Note (with notesanity: the last door takes 882 of 900) and Jiggy (the last
+        # threshold takes 94) is needed: too many for the main fill to fit among everything else.
+        # They're placed first, in this world, each assuming every item not yet placed.
+        self.place_first([ITEM_NOTE, ITEM_JIGGY] if self.options.notesanity.value else [ITEM_JIGGY])
+
         # ============================================================
         # Notes go through the main fill so they can appear in other
         # players' worlds. Their progression_skip_balancing classification
         # ensures AP places them in reachable locations without trying
         # to balance them across spheres (which would deadlock with 750).
         # ============================================================
+
+    WORLD_REGIONS = {
+        ITEM_OPEN_TTC: RGN_TREASURE_TROVE_COVE, ITEM_OPEN_CC: RGN_CLANKERS_CAVERN,
+        ITEM_OPEN_BGS: RGN_BUBBLEGLOOP_SWAMP, ITEM_OPEN_FP: RGN_FREEZEEZY_PEAK,
+        ITEM_OPEN_GV: RGN_GOBIS_VALLEY, ITEM_OPEN_MMM: RGN_MAD_MONSTER_MANSION,
+        ITEM_OPEN_RBB: RGN_RUSTY_BUCKET_BAY, ITEM_OPEN_CCW: RGN_CLICK_CLOCK_WOOD,
+    }
+
+    def unlock_order(self, open_items: List[str]) -> List[str]:
+        """The order the Jiggy thresholds open worlds in. A world's entrance sits behind a note door,
+        and without notesanity the Notes come from the worlds already open: each next world is
+        picked among those whose entrance can be reached then (with every other item), so the
+        doors before it can open. Mumbo's Mountain's Notes always open the 50 door (TTC, CC)."""
+        mw = self.multiworld
+        player = self.player
+        base = CollectionState(mw)
+        for item in mw.itempool:
+            if item.player == player and item.name not in self.WORLD_REGIONS:
+                base.collect(item, True)
+        for item in mw.precollected_items[player]:
+            base.collect(item, True)
+        order: List[str] = []
+        remaining = list(open_items)
+        while remaining:
+            state = base.copy()
+            for name in order:
+                state.collect(self.create_item(name), True)
+            state.sweep_for_advancements(mw.get_locations(player))
+            reachable = []
+            for name in remaining:
+                trial = state.copy()
+                trial.collect(self.create_item(name), True)
+                if trial.can_reach_region(self.WORLD_REGIONS[name], player):
+                    reachable.append(name)
+            pick = self.random.choice(reachable or remaining)
+            order.append(pick)
+            remaining.remove(pick)
+        return order
+
+    def place_first(self, names: List[str], attempts: int = 10) -> None:
+        """Places this world's progression items with these names, one name after the other, in this
+        world before the main fill. A dense fill can paint itself into a corner: then it's undone and
+        tried again with another shuffle."""
+        from Fill import fill_restrictive, FillError
+
+        mw = self.multiworld
+        player = self.player
+        items = [item for item in mw.itempool if item.player == player and item.name in names]
+        for item in items:
+            mw.itempool.remove(item)
+        for attempt in range(attempts):
+            placed = []
+            try:
+                for name in names:
+                    batch = [item for item in items if item.name == name]
+                    self.random.shuffle(batch)
+                    state = mw.get_all_state(False)
+                    for item in items:
+                        if item.name != name and not item.location:
+                            state.collect(item, True)
+                    locations = mw.get_unfilled_locations(player)
+                    self.random.shuffle(locations)
+                    fill_restrictive(mw, state, locations, batch, single_player_placement=True, lock=True,
+                                     allow_excluded=False, name=f"Banjo-Kazooie {name}")
+                    placed += [item.location for item in items if item.name == name and item.location]
+                    if any(not item.location for item in items if item.name == name):
+                        raise FillError(f"{name} left unplaced")
+                return
+            except FillError:
+                for item in items:
+                    if item.location:
+                        item.location.locked = False
+                        item.location.item = None
+                        item.location = None
+                if attempt == attempts - 1:
+                    raise
 
     def create_and_add_filler_items(self, count: int = 1):
         for i in range(count):
@@ -290,7 +465,8 @@ class BKWorld(World):
         return rule
 
     def fill_slot_data(self):
-        return {
+        data = {name: getattr(self.options, name).value for name in self.LOGIC_OPTIONS}
+        data.update({
             "talon_lobby": self.options.talon_lobby.value,
             "extra_locations": self.options.extra_locations.value,
             "level_unlock_mode": self.options.level_unlock_mode.value,
@@ -304,4 +480,5 @@ class BKWorld(World):
             "jinjosanity": self.options.jinjosanity.value,
             "note_door_costs": ",".join(str(c) for c in note_door_costs(self.options)),
             "level_unlock_thresholds": ",".join(str(c) for c in level_unlock_thresholds(self.options)),
-        }
+        })
+        return data

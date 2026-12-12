@@ -9,9 +9,6 @@ def talon_lobby(state, player, options):
         return True
     return state.has(ITEM_TALON_TROT, player)
 
-def has_tokens_for_all_transforms(state, player):
-    return state.has(ITEM_MUMBO_TOKEN, player, 75)
-
 def can_smash_mm_huts(state, player):
     return (
         state.has(ITEM_BEAK_BUSTER, player) and

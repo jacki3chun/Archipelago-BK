@@ -1,0 +1,10 @@
+{
+    "version": 7,
+    "compatible_version": 7,
+    "game": "Banjo-Kazooie",
+    "authors": ["RecompRando", "jacki3chun"],
+    "repo_url": "https://github.com/jacki3chun/Archipelago-BK",
+    "flags": ["supports_deathlink"],
+    "minimum_ap_version": "0.6.1",
+    "world_version": "0.1.0"
+}

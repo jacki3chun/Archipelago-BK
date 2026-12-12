@@ -113,10 +113,11 @@ class GoalJiggies(Range):
 class GoalNotes(Range):
     """Number of Notes that must be received to complete the goal (0 = not required).
 
-    At most 890 of the 900: a goal needing every Note leaves the generator no room to place them."""
+    At most 882 of the 900, the last note door's base cost: a goal needing nearly every Note leaves
+    the generator no room to place them."""
     display_name = "Goal: Notes"
     range_start = 0
-    range_end = 890
+    range_end = 882
     default = 0
 
 class GoalJinjos(Range):
